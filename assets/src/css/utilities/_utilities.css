@@ -1,0 +1,47 @@
+/* Shared utilities: flow + minimal stack/cluster stubs. */
+
+.flow * {
+	margin-block: 0;
+}
+
+.flow * + * {
+	margin-block-start: var(--flow-space);
+}
+
+.flow-off > * {
+	margin-block: 0;
+}
+
+.cluster {
+	--cluster-gap: var(--space-md);
+
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--cluster-gap);
+}
+
+.stack {
+	--stack-gap: var(--space-md);
+
+	display: flex;
+	flex-direction: column;
+	gap: var(--stack-gap);
+}
+
+/*
+ * Block alignment — theme dequeues wp-block-library, so these core
+ * classes must live here. Center also centers the box when typography
+ * caps width (e.g. p { max-inline-size }), or the line stays left-pinned.
+ */
+.has-text-align-left {
+	text-align: start;
+}
+
+.has-text-align-center {
+	text-align: center;
+	margin-inline: auto;
+}
+
+.has-text-align-right {
+	text-align: end;
+}

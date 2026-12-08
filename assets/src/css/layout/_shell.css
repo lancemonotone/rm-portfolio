@@ -1,0 +1,127 @@
+/**
+ * Site shell — MDN sticky footer (grid).
+ * Classic hybrid: `.site` owns header, main, footer as direct children.
+ * @see https://developer.mozilla.org/en-US/docs/Web/CSS/Layout_cookbook/Sticky_footers
+ *
+ * Admin bar: sticky site header uses --wp-admin-bar as inset-block-start.
+ * Heights match core when the bar is fixed: 32px desktop, 46px ≤782px.
+ * At ≤600px core sets #wpadminbar { position: absolute } (scrolls away) —
+ * sticky offset must be 0 or a empty gap shows above the site header.
+ */
+
+body {
+	--wp-admin-bar: 0px;
+
+	&.admin-bar {
+		--wp-admin-bar: 32px;
+
+		@media screen and (max-width: 782px) {
+			--wp-admin-bar: 46px;
+		}
+
+		@media screen and (max-width: 600px) {
+			--wp-admin-bar: 0px;
+		}
+	}
+}
+
+.site {
+	min-block-size: calc(100dvh - var(--wp-admin-bar));
+	display: grid;
+	grid-template-rows: auto 1fr auto;
+	/* Work track (and any full-bleed) must not create a page-level x scrollbar. */
+	overflow-x: clip;
+
+	& > main {
+		min-block-size: 0;
+		overflow-x: clip;
+	}
+}
+
+/* Front page only: three faint neutral lights. Even sections cover them. */
+body.home {
+	background-color: transparent;
+
+	& .site {
+		position: relative;
+		z-index: 1;
+		background-color: transparent;
+	}
+
+	& .light-film {
+		position: fixed;
+		z-index: 0;
+		inset: 0;
+		overflow: hidden;
+		pointer-events: none;
+		background-color: var(--bg-color);
+	}
+
+	& .light-plate {
+		position: absolute;
+		inset: -15%;
+		mix-blend-mode: screen;
+		filter: blur(36px);
+
+		&:nth-child(1) {
+			opacity: 0.55;
+			background: radial-gradient(ellipse 42% 28% at 12% 70%, color-mix(in srgb, var(--text-main) 90%, transparent), transparent 68%);
+			animation: light-film-a 26s ease-in-out infinite alternate;
+		}
+
+		&:nth-child(2) {
+			opacity: 0.45;
+			background: radial-gradient(ellipse 36% 24% at 88% 20%, color-mix(in srgb, var(--text-main) 75%, transparent), transparent 70%);
+			animation: light-film-b 32s ease-in-out infinite alternate;
+		}
+
+		&:nth-child(3) {
+			opacity: 0.35;
+			background: radial-gradient(ellipse 30% 22% at 70% 85%, color-mix(in srgb, var(--text-main) 55%, transparent), transparent 72%);
+			animation: light-film-c 22s ease-in-out infinite alternate;
+		}
+
+		@media (prefers-reduced-motion: reduce) {
+			animation: none !important;
+		}
+	}
+
+	& main > section:nth-child(odd) {
+		background-color: transparent;
+	}
+
+	& main > section:nth-child(even) {
+		position: relative;
+		background-color: var(--bg-color);
+
+		&::before {
+			content: "";
+			position: absolute;
+			z-index: -1;
+			inset-block: 0;
+			inset-inline-start: 50%;
+			inline-size: 100vw;
+			transform: translateX(-50%);
+			background-color: var(--bg-color);
+		}
+	}
+
+	& footer.site-footer {
+		background-color: var(--bg-color);
+	}
+}
+
+@keyframes light-film-a {
+	from { opacity: 0.35; transform: translate3d(0, 0, 0); }
+	to { opacity: 0.7; transform: translate3d(1.5%, -1%, 0); }
+}
+
+@keyframes light-film-b {
+	from { opacity: 0.28; transform: translate3d(0, 0, 0); }
+	to { opacity: 0.6; transform: translate3d(-2%, 1%, 0); }
+}
+
+@keyframes light-film-c {
+	from { opacity: 0.22; transform: translate3d(0, 0, 0); }
+	to { opacity: 0.5; transform: translate3d(1%, 1.5%, 0); }
+}

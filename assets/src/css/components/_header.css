@@ -1,0 +1,132 @@
+/* Site chrome header: role class on element; shared child classes (no __). */
+
+.logo {
+	font-family: var(--font-serif);
+	font-size: 1.5rem;
+	font-weight: 400;
+	color: var(--text-main);
+	letter-spacing: -0.01em;
+	transition: font-size var(--header-transition, 200ms ease);
+
+	&:hover {
+		color: var(--text-main);
+	}
+
+	& img {
+		display: block;
+		max-block-size: 2.5rem;
+		inline-size: auto;
+		transition: max-block-size var(--header-transition, 200ms ease);
+	}
+}
+
+.nav-links {
+	--nav-display: none;
+	--nav-direction: column;
+	--nav-position: absolute;
+	--nav-inset-block-start: 100%;
+	--nav-inset-inline: 0;
+	--nav-padding: var(--space-md);
+	--nav-border: 1px solid var(--border);
+	--nav-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+
+	display: var(--nav-display);
+	flex-direction: var(--nav-direction);
+	gap: var(--space-md);
+	list-style: none;
+	position: var(--nav-position);
+	inset-block-start: var(--nav-inset-block-start);
+	inset-inline: var(--nav-inset-inline);
+	background: var(--bg-color);
+	padding: var(--nav-padding);
+	border-block-end: var(--nav-border);
+	box-shadow: var(--nav-shadow);
+	z-index: 50;
+
+	&.active {
+		--nav-display: flex;
+	}
+
+	& a {
+		color: var(--text-muted);
+		font-size: 0.95rem;
+
+		&:hover {
+			color: var(--text-main);
+		}
+	}
+
+	/* Current page (WP, non-hash items) or in-page section (scroll spy aria-current). */
+	& .current-menu-item > a,
+	& .current_page_item > a,
+	& a[aria-current="true"] {
+		color: var(--accent);
+	}
+
+	@media (min-width: 768px) {
+		--nav-display: flex;
+		--nav-direction: row;
+		--nav-position: static;
+		--nav-inset-block-start: auto;
+		--nav-inset-inline: auto;
+		--nav-padding: 0;
+		--nav-border: none;
+		--nav-shadow: none;
+	}
+}
+
+.mobile-toggle {
+	--toggle-display: inline-flex;
+
+	display: var(--toggle-display);
+	align-items: center;
+	justify-content: center;
+	background: none;
+	border: none;
+	color: var(--text-main);
+	cursor: pointer;
+	padding: 0.25rem;
+	font-size: 1.5rem;
+	line-height: 1;
+
+	@media (min-width: 768px) {
+		--toggle-display: none;
+	}
+}
+
+.header-inner {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--space-sm);
+}
+
+.header-nav-row {
+	display: flex;
+	align-items: center;
+	gap: var(--space-sm);
+}
+
+header {
+	&.site-header {
+		--header-max-padding-block: var(--space-md);
+		--header-min-padding-block: var(--space-xs);
+		--header-transition: 200ms ease;
+
+		position: sticky;
+		inset-block-start: var(--wp-admin-bar, 0px);
+		z-index: 100;
+		padding-block: var(--header-max-padding-block);
+		background-color: var(--bg-color);
+		border-block-end: 1px solid var(--border);
+		transition: padding-block var(--header-transition);
+
+		&.is-compact .logo {
+			font-size: 1.15rem;
+
+			& img {
+				max-block-size: 1.75rem;
+			}
+		}
+	}
+}

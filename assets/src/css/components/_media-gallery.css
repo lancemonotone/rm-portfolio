@@ -1,0 +1,39 @@
+/* Shared masonry gallery (project singles, Photography). Natural aspect ratios. */
+
+.media-gallery {
+	--media-gallery-cols: 1;
+	--media-gallery-gap: var(--space-sm);
+
+	column-count: var(--media-gallery-cols);
+	column-gap: var(--media-gallery-gap);
+	list-style: none;
+	margin-block: var(--space-lg) 0;
+	margin-inline: 0;
+	padding: 0;
+
+	@media (min-width: 768px) {
+		--media-gallery-cols: 2;
+		--media-gallery-gap: var(--space-md);
+	}
+
+	@media (min-width: 1024px) {
+		--media-gallery-cols: 3;
+	}
+}
+
+.media-gallery-item {
+	break-inside: avoid;
+	margin-block: 0 var(--media-gallery-gap);
+	padding: 0;
+}
+
+.media-gallery-link {
+	display: block;
+	line-height: 0;
+}
+
+.media-gallery-img {
+	inline-size: 100%;
+	block-size: auto;
+	vertical-align: middle;
+}

@@ -1,0 +1,328 @@
+/* Selected work — Embla under full stage; clear “window” = container width.
+   Glass: viewport edge → under nav (mobile up); cards peek past it.
+   Shared card chrome also used by `.work-grid` (project archive). */
+
+:is(.work, .work-grid) {
+	--work-card-width: min(16rem, 78vw);
+	--work-track-gap: var(--space-sm);
+	--work-meta-size: 0.725rem;
+	--work-title-size: 1.375rem;
+	--work-body-size: 0.975rem;
+	--work-tag-size: 0.675rem;
+
+	@media (min-width: 768px) {
+		--work-card-width: 18rem;
+		--work-track-gap: var(--space-md);
+	}
+
+	@media (min-width: 1024px) {
+		--work-card-width: 20rem;
+		--work-track-gap: var(--space-lg);
+	}
+}
+
+.work {
+	--work-gutter: var(--space-md);
+	--work-content: min(
+		calc(var(--max-width) - 2 * var(--work-gutter)),
+		calc(100% - 2 * var(--work-gutter))
+	);
+	/* Distance from viewport edge to .container outer edge (0 when narrow). */
+	--work-rail-inset: max(
+		0px,
+		calc((100% - min(100%, var(--max-width))) / 2)
+	);
+
+	max-width: none;
+	padding-inline: 0;
+	display: grid;
+	grid-template-columns:
+		[full-start] 1fr
+		[content-start] var(--work-content)
+		[content-end] 1fr [full-end];
+
+	& > .section-heading,
+	& > h2 {
+		grid-column: content;
+	}
+}
+
+.work-grid {
+	--work-card-width: min(16rem, 100%);
+
+	display: grid;
+	grid-template-columns: repeat(
+		auto-fill,
+		minmax(min(100%, var(--work-card-width)), 1fr)
+	);
+	gap: var(--work-track-gap);
+	margin-block-start: var(--space-lg);
+
+	& .work-card {
+		/* Full focus — no slider depth effect on the archive grid. */
+		--work-focus: 1;
+		flex: none;
+		inline-size: auto;
+		max-inline-size: none;
+	}
+}
+
+.work-stage {
+	--work-rail-inset: max(
+		0px,
+		calc((100% - min(100%, var(--max-width))) / 2)
+	);
+	--work-nav-size: 2.5rem;
+	--work-glass-pad: 0.5rem;
+	/* Mobile: arrows inside; glass from viewport edge through under buttons. */
+	--work-nav-inset: 0.5rem;
+	--work-nav-shift: 0%;
+	--work-glass-display: block;
+	--work-glass-width: calc(
+		var(--work-nav-inset) + var(--work-nav-size) + var(--work-glass-pad)
+	);
+
+	grid-column: full-start / full-end;
+	position: relative;
+	isolation: isolate;
+	width: 100%;
+	max-width: 100%;
+	overflow-x: clip;
+
+	@media (min-width: 768px) {
+		/*
+		 * Park nav in content-column gutter, fully on-screen.
+		 * Glass spans viewport edge → past buttons (same inset math).
+		 */
+		--work-nav-inset: max(
+			0.5rem,
+			calc((100% - var(--work-content)) / 2 - var(--work-nav-size))
+		);
+		--work-glass-width: calc(
+			var(--work-nav-inset) + var(--work-nav-size) + var(--work-glass-pad)
+		);
+	}
+}
+
+/* Glass rails: viewport edge inward under nav. */
+.work-glass {
+	display: var(--work-glass-display);
+	position: absolute;
+	inset-block: 0;
+	z-index: 2;
+	pointer-events: none;
+	width: var(--work-glass-width);
+	background: color-mix(in srgb, var(--bg-color) 18%, transparent);
+	backdrop-filter: blur(18px) saturate(1.15);
+	-webkit-backdrop-filter: blur(18px) saturate(1.15);
+}
+
+.work-glass-start {
+	left: 0;
+	right: auto;
+}
+
+.work-glass-end {
+	right: 0;
+	left: auto;
+}
+
+/* Prev / next — over glass gutter strip. */
+.work-nav {
+	--control-pad-block: 0.5rem;
+	--control-pad-inline: 0.5rem;
+	--btn-inline-size: var(--work-nav-size);
+	--work-nav-display: none;
+
+	display: var(--work-nav-display);
+	position: absolute;
+	top: 50%;
+	z-index: 3;
+	inline-size: var(--work-nav-size);
+	block-size: var(--work-nav-size);
+	padding: 0;
+	border-radius: 999px;
+	background: color-mix(in srgb, var(--bg-color) 70%, transparent);
+	backdrop-filter: blur(8px);
+	-webkit-backdrop-filter: blur(8px);
+
+	&:disabled {
+		opacity: 0.35;
+		cursor: default;
+		pointer-events: none;
+	}
+
+	& svg {
+		display: block;
+	}
+}
+
+.work-stage.is-ready .work-nav {
+	--work-nav-display: inline-flex;
+}
+
+.work-nav-prev {
+	left: var(--work-nav-inset);
+	transform: translate(calc(var(--work-nav-shift) * -1), -50%);
+}
+
+.work-nav-next {
+	right: var(--work-nav-inset);
+	transform: translate(var(--work-nav-shift), -50%);
+}
+
+.work-scroll {
+	width: 100%;
+	max-width: 100%;
+	overflow: hidden;
+	overscroll-behavior-x: contain;
+	-webkit-overflow-scrolling: touch;
+	cursor: grab;
+
+	/* No-JS fallback: native horizontal scroll + snap. */
+	&:not(.is-embla) {
+		overflow-x: auto;
+		scroll-snap-type: x mandatory;
+	}
+
+	&.is-dragging {
+		cursor: grabbing;
+	}
+}
+
+.work-track {
+	display: flex;
+	gap: var(--work-track-gap);
+	touch-action: pan-y pinch-zoom;
+	/* No side pad — Embla align:center parks the active card in the clear window. */
+	padding-inline: 0;
+	min-width: 0;
+}
+
+.work-card {
+	--work-card-gap: 0.35rem;
+	/* 1 = snapped/middle card; 0 = far in the glass. Set by work-slider.js. */
+	--work-focus: 0;
+	--work-scale: calc(0.8 + 0.2 * var(--work-focus));
+	--work-sat: calc(0.15 + 0.85 * var(--work-focus));
+	--work-fade: calc(0.4 + 0.6 * var(--work-focus));
+
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	gap: var(--work-card-gap);
+	flex: 0 0 var(--work-card-width);
+	flex-shrink: 0;
+	inline-size: var(--work-card-width);
+	max-inline-size: var(--work-card-width);
+	min-width: 0;
+	block-size: auto;
+	transform-origin: center center;
+	scale: var(--work-scale);
+	filter: saturate(var(--work-sat));
+	opacity: var(--work-fade);
+
+	.work-scroll:not(.is-embla) & {
+		scroll-snap-align: center;
+		--work-focus: 1;
+	}
+
+	& p {
+		margin-block: 0;
+		max-inline-size: none;
+		font-size: var(--work-body-size);
+		line-height: 1.45;
+	}
+
+	& h3 {
+		margin-block: 0;
+		margin-block-end: 0;
+		font-size: var(--work-title-size);
+		line-height: 1.25;
+		max-inline-size: none;
+	}
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.work-scroll.is-embla .work-card {
+		transition:
+			scale 0.2s linear,
+			filter 0.2s linear,
+			opacity 0.2s linear;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.work-card {
+		--work-focus: 1;
+	}
+}
+
+.work-card-link {
+	position: absolute;
+	inset: 0;
+	z-index: 1;
+}
+
+.work-card-media {
+	position: relative;
+	z-index: 2;
+	padding-block-end: 0.65rem;
+	margin-block-end: calc(0.65rem - var(--work-card-gap));
+}
+
+.work-card-thumb {
+	--thumb-shadow: rgb(0 0 0 / 0.4);
+
+	display: block;
+
+	& img {
+		display: block;
+		inline-size: 100%;
+		block-size: auto;
+		filter: drop-shadow(1px 1px 1px var(--thumb-shadow));
+	}
+}
+
+.work-card-gallery {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	padding: 0;
+	margin: -1px;
+	overflow: hidden;
+	clip: rect(0, 0, 0, 0);
+	white-space: nowrap;
+	border: 0;
+}
+
+.work-meta {
+	display: block;
+	font-size: var(--work-meta-size);
+	text-transform: uppercase;
+	letter-spacing: 0.05em;
+	color: var(--text-main);
+	margin-block: 0;
+	min-block-size: 1em;
+	line-height: 1.3;
+}
+
+.tech-list {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.35rem;
+	list-style: none;
+	margin: 0;
+	margin-block-start: 2rem;
+	padding: 0;
+	min-block-size: 1.25rem;
+
+	& li {
+		font-size: var(--work-tag-size);
+		padding: 0.15rem 0.45rem;
+		border: 1px solid var(--border);
+		border-radius: var(--radius);
+		color: var(--text-muted);
+		line-height: 1.3;
+	}
+}

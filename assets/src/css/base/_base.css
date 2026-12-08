@@ -1,0 +1,86 @@
+html {
+  /*
+   * Sticky site-header clears hash / skip-link targets.
+   * ~ tall header: space-md×2 + logo line + border + small buffer.
+   */
+  --header-anchor-offset: 2.5rem;
+
+  scroll-behavior: smooth;
+  scroll-padding-block-start: var(--header-anchor-offset);
+
+  @media (prefers-reduced-motion: reduce) {
+    scroll-behavior: auto;
+  }
+
+  /* Match _shell.css admin-bar sticky offsets (core breakpoints). */
+  &:has(body.admin-bar) {
+    scroll-padding-block-start: calc(32px + var(--header-anchor-offset));
+
+    @media screen and (max-width: 782px) {
+      scroll-padding-block-start: calc(46px + var(--header-anchor-offset));
+    }
+
+    @media screen and (max-width: 600px) {
+      scroll-padding-block-start: var(--header-anchor-offset);
+    }
+  }
+}
+
+body {
+  background-color: var(--bg-color);
+  color: var(--text-main);
+  font-family: var(--font-sans);
+  line-height: 1.6;
+  font-size: 1.1rem;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+a {
+  color: var(--accent);
+  text-decoration: none;
+  transition: color var(--transition-speed) ease;
+
+  &:hover {
+    color: var(--accent-hover);
+  }
+}
+
+/*
+ * Keyboard focus only (:focus-visible). Mouse click usually skips the ring.
+ * Forced colors: use CanvasText so the ring stays visible in high-contrast modes.
+ */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+  border-radius: var(--radius);
+}
+
+@media (forced-colors: active) {
+  :focus-visible {
+    outline: 2px solid CanvasText;
+  }
+}
+
+.skip-link {
+  position: absolute;
+  inset-block-start: -40px;
+  inset-inline-start: 0;
+  background: var(--bg-color);
+  color: var(--accent);
+  padding: 8px;
+  z-index: 100;
+
+  &:focus {
+    inset-block-start: 0;
+  }
+}

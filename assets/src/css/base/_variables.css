@@ -1,0 +1,32 @@
+/* Design tokens. Single dark appearance. */
+
+:root {
+  --bg-color: #151513;
+  --surface-color: #242421;
+  --text-main: #e8e3d9;
+  --text-muted: #aaa69c;
+  --accent: #c16a4a;
+  --accent-hover: #d48466;
+  /* Status accents: muted, warm family with --accent. */
+  --accent-success: #7e9174;
+  --accent-error: #b86b5c;
+  --accent-warning: #b8945a;
+  --border: #34332f;
+
+  --font-sans: "IBM Plex Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-serif: "Newsreader", "Georgia", "Times New Roman", serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "Cascadia Code", "Segoe UI Mono", monospace;
+
+  --space-xs: 0.5rem;
+  --space-sm: 1rem;
+  --space-md: 2rem;
+  --space-lg: 4rem;
+  --space-xl: 6rem;
+
+  --radius: 2px;
+  --transition-speed: 0.25s;
+  --flow-space: 1rem;
+  --max-width: 72rem;
+  /* Readable measure for headings/paragraphs (mockup about/hero band). */
+  --content-width: 48rem;
+}

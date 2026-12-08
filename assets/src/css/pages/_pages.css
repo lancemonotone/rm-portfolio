@@ -1,0 +1,88 @@
+/* Non–front-page entry shell (title + content + gallery). */
+
+.entry {
+  --section-pad-block: var(--space-xl);
+
+  padding-block: var(--section-pad-block);
+
+  /* Capped measure (48rem) stays; center that box. Text inside stays start-aligned. */
+  & > :is(h1, h2, h3, h4, p, .section-heading) {
+    margin-inline: auto;
+  }
+}
+
+.entry .entry-title {
+  margin-block: 0 var(--space-md);
+}
+
+/* Project singular: featured image stands in for text title (a11y via img alt).
+   Color field is the content measure, centered in the shell. Image stays centered in that field. */
+.entry .entry-title-image {
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	inline-size: 100%;
+	line-height: 0;
+
+	&.has-project-color {
+		background-color: var(--project-color);
+	}
+
+	& img {
+		display: block;
+		inline-size: auto;
+		max-inline-size: 100%;
+		block-size: auto;
+	}
+}
+
+/* Adjacent projects (Work block order). */
+.entry .project-nav {
+	--project-nav-gap: var(--space-md);
+
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	gap: var(--project-nav-gap);
+	margin-block-start: var(--space-xl);
+	padding-block-start: var(--space-lg);
+	border-block-start: 1px solid var(--border);
+}
+
+.entry .project-nav-link {
+	display: flex;
+	flex-direction: column;
+	gap: 0.25rem;
+	max-inline-size: min(100%, 20rem);
+	text-decoration: none;
+	color: var(--accent);
+
+	&:hover {
+		color: var(--accent-hover);
+	}
+
+	& .project-nav-dir {
+		font-size: 0.875rem;
+		letter-spacing: 0.04em;
+		text-transform: uppercase;
+		color: var(--text-muted);
+	}
+
+	&:hover .project-nav-dir {
+		color: inherit;
+	}
+}
+
+.entry .project-nav-prev {
+	text-align: start;
+}
+
+.entry .project-nav-next {
+	text-align: end;
+	margin-inline-start: auto;
+}
+
+.entry .project-nav-placeholder {
+	flex: 1 1 0;
+	min-inline-size: 0;
+}

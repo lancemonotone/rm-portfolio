@@ -1,0 +1,14 @@
+{
+  "name": "rm-portfolio-dev",
+  "private": true,
+  "scripts": {
+    "dev": "browser-sync start --config bs-config.js"
+  },
+  "devDependencies": {
+    "browser-sync": "^3.0.4"
+  },
+  "dependencies": {
+    "embla-carousel": "^8.6.0",
+    "embla-carousel-class-names": "^8.6.0"
+  }
+}

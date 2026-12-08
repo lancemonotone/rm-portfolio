@@ -1,0 +1,70 @@
+/* Shared text button. .btn aliases mock naming. Equal block pad (mock), not descender nudge. */
+
+.button,
+.btn {
+	--control-pad-block: 0.75rem;
+	--control-pad-inline: 1.5rem;
+	--btn-inline-size: 100%;
+
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	inline-size: var(--btn-inline-size);
+	padding-block: var(--control-pad-block);
+	padding-inline: var(--control-pad-inline);
+	font-size: 1rem;
+	border: 1px solid var(--border);
+	border-radius: var(--radius);
+	background: transparent;
+	color: var(--text-main);
+	cursor: pointer;
+	box-sizing: border-box;
+	transition:
+		border-color var(--transition-speed) ease,
+		color var(--transition-speed) ease,
+		background-color var(--transition-speed) ease;
+
+	@media (min-width: 768px) {
+		--btn-inline-size: auto;
+	}
+
+	&:hover {
+		border-color: var(--accent);
+		color: var(--accent);
+	}
+}
+
+.button.primary,
+.btn-primary {
+	background: var(--accent);
+	color: var(--bg-color);
+	border-color: var(--accent);
+
+	&:hover {
+		background: var(--accent-hover);
+		border-color: var(--accent-hover);
+		color: var(--bg-color);
+	}
+}
+
+/*
+ * Paragraphs with adjacent buttons (hero + shortcode).
+ * font-size: 0 collapses &nbsp; / spaces between anchors; .btn keeps 1rem.
+ * Gap = --space-sm for mobile stack and desktop row.
+ */
+p:has(> .btn ~ .btn),
+p:has(> .button ~ .button),
+p:has(> .btn ~ .button),
+p:has(> .button ~ .btn) {
+	--btn-row-direction: column;
+
+	display: flex;
+	flex-direction: var(--btn-row-direction);
+	flex-wrap: wrap;
+	gap: var(--space-sm);
+	font-size: 0;
+
+	@media (min-width: 768px) {
+		--btn-row-direction: row;
+	}
+}

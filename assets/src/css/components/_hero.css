@@ -1,0 +1,15 @@
+/* Portfolio hero section pattern (shared; used by rm-blocks Hero). */
+
+section.hero {
+	--hero-pad-block-start: var(--space-xl);
+	--hero-pad-block-end: var(--space-lg);
+
+	/* Override shared section.container pad (asymmetric hero). */
+	padding-block-start: var(--hero-pad-block-start);
+	padding-block-end: var(--hero-pad-block-end);
+	max-inline-size: var(--content-width);
+
+	& p {
+		margin-block: var(--space-md);
+	}
+}

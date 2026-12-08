@@ -1,0 +1,25 @@
+/* Contact section — centered lead + form panel. */
+
+section.contact {
+  --contact-text-max: 32rem;
+  --contact-form-max: 40rem;
+
+  text-align: center;
+
+  /* Section title rule spans the section; do not inherit --content-width box. */
+  & h2 {
+    max-inline-size: none;
+  }
+
+  & > p {
+    max-inline-size: var(--contact-text-max);
+    margin-inline: auto;
+  }
+
+  & .contact-form {
+    max-inline-size: var(--contact-form-max);
+    margin-block-start: var(--space-md);
+    margin-inline: auto;
+    text-align: start;
+  }
+}
