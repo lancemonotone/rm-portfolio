@@ -77,7 +77,7 @@ The standalone checks cover cold builds, empty bundles, changes to sources and m
 
 ## Deployment
 
-GitHub Actions runs PHP 8.0 lint, asset regression tests, JavaScript syntax checks, and whitespace validation on pull requests and before deployment. Production deployment requires a push to `main` or an authorized manual run from `main`. The current deployment uses FTP. The [deployment notes](docs/secure-deployment.md) describe the prerequisites for migrating to an encrypted transport.
+GitHub Actions runs PHP 8.0 lint, asset regression tests, JavaScript syntax checks, and whitespace validation on pull requests and before deployment. Production deployment requires a push to `main` or an authorized manual run from `main`. Deployment uses explicit FTPS with strict certificate verification. See the [deployment notes](docs/secure-deployment.md) for the coordinated cutover.
 
 Embla Carousel and its Class Names plugin are distributed under their [upstream MIT license](assets/src/js/vendor/LICENSE-embla.txt).
 
