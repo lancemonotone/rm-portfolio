@@ -78,15 +78,27 @@ try {
 	(new Assets())->enqueue_scripts();
 	check(file_get_contents($build_css) === "$first\n$second\n", 'Empty bundle was not repaired.');
 
-	touch($build_css, time() - 30);
+	$version = $styles['rm-portfolio'][2];
+	$stamp = filemtime($build_css);
 	fixture($css . '/index.php', '<?php return ["second.css", "first.css"];');
+	touch($css . '/index.php', $stamp);
 	(new Assets())->enqueue_scripts();
-	check(file_get_contents($build_css) === "$second\n$first\n", 'Manifest change did not rebuild in the new order.');
+	check(file_get_contents($build_css) === "$second\n$first\n", 'Same-timestamp manifest change was missed.');
+	check($styles['rm-portfolio'][2] !== $version, 'Bundle version did not change after reordering.');
 
-	touch($build_css, time() - 30);
+	$version = $styles['rm-portfolio'][2];
+	$stamp = filemtime($build_css);
 	fixture($css . '/first.css', $first . " /* changed */");
+	touch($css . '/first.css', $stamp);
 	(new Assets())->enqueue_scripts();
-	check(str_contains(file_get_contents($build_css), '/* changed */'), 'Source change did not rebuild.');
+	check(str_contains(file_get_contents($build_css), '/* changed */'), 'Same-timestamp source change was missed.');
+	check($styles['rm-portfolio'][2] !== $version, 'Bundle version did not change after editing a source.');
+
+	touch($build_css, time() + 60);
+	fixture($css . '/first.css', $first);
+	touch($css . '/first.css', time() - 60);
+	(new Assets())->enqueue_scripts();
+	check(file_get_contents($build_css) === "$second\n$first\n", 'A newer stale bundle survived deployment.');
 
 	unlink($build_css);
 	mkdir($build_css);

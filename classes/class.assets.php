@@ -98,8 +98,8 @@ final class Assets {
 		$paths = $this->paths_for($bundle);
 		foreach ($paths as $i => $path) {
 			$handle = $i === count($paths) - 1 ? $final_handle : $final_handle . '-part-' . $i;
-			$mtime = @filemtime($this->theme_path . '/' . $path);
-			$version = false === $mtime ? null : (string) $mtime;
+			$hash = @hash_file('sha256', $this->theme_path . '/' . $path);
+			$version = false === $hash ? null : substr($hash, 0, 16);
 			$url = $this->theme_url . '/' . $path;
 			if (str_ends_with($bundle, '.css')) {
 				wp_enqueue_style($handle, $url, $deps, $version);
@@ -116,9 +116,17 @@ final class Assets {
 			return $this->asset_paths[$bundle];
 		}
 
+		$sources = $this->sources_for($bundle, $complete);
+		if (! $this->debug && $complete && $this->build_if_needed($bundle, $sources)) {
+			return $this->asset_paths[$bundle] = array('assets/build/' . $bundle);
+		}
+
+		return $this->asset_paths[$bundle] = $sources;
+	}
+
+	private function sources_for(string $bundle, ?bool &$complete): array {
 		$input = 'assets/src/' . self::BUNDLES[$bundle];
-		$manifest = str_ends_with($input, '.php');
-		$entries = $manifest ? $this->read_manifest($input) : array(basename($input));
+		$entries = str_ends_with($input, '.php') ? $this->read_manifest($input) : array(basename($input));
 		$sources = array();
 		foreach ($entries as $entry) {
 			if (! is_string($entry) || '' === $entry) {
@@ -130,25 +138,20 @@ final class Assets {
 			}
 		}
 
-		$output = 'assets/build/' . $bundle;
-		if (! $this->debug && $sources && count($entries) === count($sources)) {
-			$inputs = $manifest ? array_merge($sources, array($input)) : $sources;
-			if ('js/theme.js' === $bundle) {
-				$inputs[] = 'assets/src/js/vendor/LICENSE-embla.txt';
-			}
-			if ($this->build_if_needed($output, $sources, $inputs)) {
-				return $this->asset_paths[$bundle] = array($output);
-			}
-		}
-
-		return $this->asset_paths[$bundle] = $sources;
+		$complete = $sources && count($entries) === count($sources);
+		return $sources;
 	}
 
 	private function read_manifest(string $path): array {
 		if (! $this->is_readable_file($path)) {
 			return array();
 		}
-		$entries = @include $this->theme_path . '/' . $path;
+		$absolute = $this->theme_path . '/' . $path;
+		// The PHP opcode cache can also miss manifest changes made in the same second.
+		if (function_exists('opcache_invalidate')) {
+			@opcache_invalidate($absolute, true);
+		}
+		$entries = @include $absolute;
 		return is_array($entries) ? $entries : array();
 	}
 
@@ -157,55 +160,78 @@ final class Assets {
 		return is_file($absolute) && is_readable($absolute);
 	}
 
-	private function build_if_needed(string $output, array $sources, array $inputs): bool {
-		$path = $this->theme_path . '/' . $output;
-		$mtime = $this->is_readable_file($output) && @filesize($path) > 0 ? @filemtime($path) : false;
-		$input_times = array();
-		foreach ($inputs as $input) {
-			$input_mtime = @filemtime($this->theme_path . '/' . $input);
-			if (false === $input_mtime) {
-				return false;
-			}
-			$input_times[$input] = $input_mtime;
-			if (false !== $mtime && $input_mtime > $mtime) {
-				$mtime = false;
-			}
+	private function build_if_needed(string $bundle, array $sources): bool {
+		$path = $this->theme_path . '/assets/build/' . $bundle;
+		$content = $this->bundle_content($bundle, $sources);
+		if (null === $content) {
+			return false;
 		}
-		if (false !== $mtime) {
+
+		if ($this->has_bundle_content($path, $content)) {
 			return true;
 		}
 
+		$directory = dirname($path);
+		if (! wp_mkdir_p($directory)) {
+			clearstatcache(true, $directory);
+			if (! is_dir($directory)) {
+				return false;
+			}
+		}
+
+		$lock = @fopen($path . '.lock', 'c');
+		if (false === $lock) {
+			return false;
+		}
+
+		try {
+			if (! @flock($lock, LOCK_EX)) {
+				return false;
+			}
+
+			// Read the current manifest and sources after waiting for another writer.
+			$sources = $this->sources_for($bundle, $complete);
+			$content = $complete ? $this->bundle_content($bundle, $sources) : null;
+			return null !== $content
+				&& ($this->has_bundle_content($path, $content) || $this->replace_bundle($path, $content));
+		} finally {
+			fclose($lock);
+		}
+	}
+
+	private function has_bundle_content(string $path, string $content): bool {
+		clearstatcache(true, $path);
+		return is_file($path) && @hash_file('sha256', $path) === hash('sha256', $content);
+	}
+
+	private function bundle_content(string $bundle, array $sources): ?string {
 		$parts = array();
 		foreach ($sources as $source) {
 			$content = @file_get_contents($this->theme_path . '/' . $source);
 			if (false === $content) {
-				return false;
+				return null;
 			}
 			$parts[] = $content;
 		}
 
 		// Separate script expressions even when a source omits its final semicolon.
 		if ('' === trim(implode('', $parts))) {
-			return false;
+			return null;
 		}
-		$content = implode(str_ends_with($output, '.js') ? "\n;\n" : "\n", $parts);
-		if ('assets/build/js/theme.js' === $output) {
+		$content = implode(str_ends_with($bundle, '.js') ? "\n;\n" : "\n", $parts);
+		if ('js/theme.js' === $bundle) {
 			$license = @file_get_contents($this->theme_path . '/assets/src/js/vendor/LICENSE-embla.txt');
 			if (false === $license) {
-				return false;
+				return null;
 			}
 			$content = "/*! Embla Carousel and Embla Carousel Class Names\n" . $license . "*/\n" . $content;
 		}
 
-		return $this->replace_bundle($path, $content . "\n", $input_times);
+		return $content . "\n";
 	}
 
-	private function replace_bundle(string $path, string $content, array $input_times): bool {
+	private function replace_bundle(string $path, string $content): bool {
 		$directory = dirname($path);
-		if (! wp_mkdir_p($directory)) {
-			return false;
-		}
-
 		$temp = @tempnam($directory, '.rm-assets-');
 		if (false === $temp) {
 			return false;
@@ -217,13 +243,6 @@ final class Assets {
 				|| strlen($content) !== @file_put_contents($temp, $content)
 				|| ! @chmod($temp, 0644)) {
 				return false;
-			}
-			foreach ($input_times as $input => $mtime) {
-				$source = $this->theme_path . '/' . $input;
-				clearstatcache(true, $source);
-				if (@filemtime($source) !== $mtime) {
-					return false;
-				}
 			}
 			return @rename($temp, $path);
 		} finally {

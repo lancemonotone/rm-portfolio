@@ -29,7 +29,7 @@ The theme is intended for a portfolio of pages and projects, not a general-purpo
 
 I wanted a small asset pipeline without requiring Node on the production server. PHP manifests define the order in which CSS and JavaScript files are loaded.
 
-In local and development environments, or when `SCRIPT_DEBUG` is enabled, the theme enqueues source files directly. In compiled mode, it concatenates the sources into bundles under `assets/build/`. Missing, empty, or outdated bundles are rebuilt, and file modification times are used for cache busting.
+In local and development environments, or when `SCRIPT_DEBUG` is enabled, the theme enqueues source files directly. In compiled mode, it concatenates the sources into bundles under `assets/build/`. Missing, empty, or outdated bundles are rebuilt, and content hashes are used for cache busting.
 
 Bundles are written to temporary files and renamed into place only after a successful write. If the build cannot complete, the theme falls back to the available source files in manifest order. The JavaScript dependency chain keeps Embla's core, its plugin, and the theme's initializer in the correct order.
 
@@ -75,6 +75,6 @@ The standalone checks cover cold builds, empty bundles, changes to sources and m
 
 ## Deployment
 
-GitHub Actions runs PHP syntax checks using PHP 8.0 before deploying the theme from `main`. The current deployment uses FTP; [deployment notes](docs/secure-deployment.md) describe the prerequisites for migrating to an encrypted transport.
+GitHub Actions runs PHP 8.0 lint, asset regression tests, JavaScript syntax checks, and whitespace validation on pull requests and before deployment. Production deployment requires a push to `main` or an authorized manual run from `main`. The current deployment uses FTP. The [deployment notes](docs/secure-deployment.md) describe the prerequisites for migrating to an encrypted transport.
 
 Embla Carousel and its Class Names plugin are distributed under their [upstream MIT license](assets/src/js/vendor/LICENSE-embla.txt).

@@ -7,7 +7,15 @@ and enabled services require confirmation through the hosting account or iFastNe
 support. [iFastNet VPS plans](https://ifastnet.com/portal/vpshosting.php)
 [Hosting control panels](https://ifastnet.com/ThirdPartyDataProcessors.pdf)
 
+Local VS Code transfer profiles use port 21 and provide no evidence of TLS
+or SSH support. The GitHub workflow reads credentials from repository secrets.
+
 ## Explicit FTPS
+
+In cPanel, open **Files → FTP Accounts → Configure FTP Client** for the
+deployment account. Ask iFastNet support whether that account accepts explicit
+TLS on its control and passive data connections and which hostname matches the
+certificate. Confirm that GitHub-hosted runners can reach the passive port range.
 
 Confirm the provider's TLS hostname, port, passive data connectivity from GitHub
 runners, and whether the theme-scoped FTP account can use TLS. cPanel documents
@@ -19,6 +27,11 @@ provider-specified port. If the service requires implicit FTPS, use
 [FTP Deploy Action configuration](https://github.com/SamKirkland/FTP-Deploy-Action/blob/v4.4.0/README.md)
 
 ## SSH or SFTP
+
+In cPanel, check **Security → SSH Access → Manage SSH Keys**. If the
+menu is absent, ask support whether the current plan can enable jailed SSH or
+SFTP and whether it can restrict access to the theme directory. Ask for the
+SSH port, host key fingerprint, and whether key-only login and rsync are available.
 
 Confirm SSH access for this plan, the login, the port, and whether a restricted
 deployment user can write the theme directory. Authorize a dedicated key and
