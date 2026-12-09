@@ -15,3 +15,7 @@ Canonical defaults (`needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-
 ### Domain docs
 
 Single-context: root `CONTEXT.md` + `docs/adr/`. See `docs/agents/domain.md`.
+
+### Writing
+
+Write PR descriptions, commit messages, documentation, and code comments in plain, natural developer language. Explain what changed, why it changed, and how it was tested. Keep it concise; avoid jargon, elaborate risk frameworks, unnecessary headings, and boilerplate. Include deployment considerations when relevant, and distinguish verified results from assumptions. Prefer straightforward terms such as "rollback" and "affected areas" over labels such as "Merge Danger", "Door", or "Blast Radius".
