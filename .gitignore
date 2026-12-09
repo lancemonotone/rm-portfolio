@@ -3,5 +3,6 @@ node_modules/
 .ftp-deploy-sync-state.json
 
 /assets/build/
-/.cursor/
+/.cursor/*
+!/.cursor/rules/
 /SCAFFOLD-HANDOFF.md
