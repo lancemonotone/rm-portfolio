@@ -201,6 +201,9 @@
 
 .work-card {
 	--work-card-gap: 0.35rem;
+	--cue-pad: 0.45rem;
+	--cue-thick: 1px;
+	--cue-color: var(--accent);
 	/* 1 = snapped/middle card; 0 = far in the glass. Set by work-slider.js. */
 	--work-focus: 0;
 	--work-scale: calc(0.8 + 0.2 * var(--work-focus));
@@ -241,24 +244,6 @@
 		line-height: 1.25;
 		max-inline-size: none;
 	}
-
-	&.has-project-color::before {
-		content: "";
-		position: absolute;
-		inset-block: 0;
-		inset-inline-start: 0;
-		z-index: 3;
-		inline-size: 3px;
-		background-color: var(--project-color);
-		transform: scaleY(0);
-		transform-origin: top center;
-		pointer-events: none;
-	}
-
-	&.has-project-color:has(.work-card-link:hover):not(:has(.work-card-thumb:hover))::before,
-	&.has-project-color:has(.work-card-link:focus-visible)::before {
-		transform: scaleY(1);
-	}
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -268,19 +253,11 @@
 			filter 0.2s linear,
 			opacity 0.2s linear;
 	}
-
-	.work-card.has-project-color::before {
-		transition: transform var(--transition-speed) ease;
-	}
 }
 
 @media (prefers-reduced-motion: reduce) {
 	.work-card {
 		--work-focus: 1;
-	}
-
-	.work-card.has-project-color::before {
-		transition: none;
 	}
 }
 
@@ -301,38 +278,27 @@
 .work-card-thumb {
 	--thumb-shadow: rgb(0 0 0 / 0.4);
 	--tick-len: 0.75rem;
-	--tick-thick: 1px;
-	--tick-inset: 0.5rem;
-	--tick-color: var(--accent);
-	--tick-opacity: 0.35;
-	--thumb-scale: 1;
-	--thumb-inset: transparent;
+	--tick-thick: var(--cue-thick);
+	--tick-color: var(--cue-color);
+	--tick-travel: 5px;
 
 	position: relative;
 	display: block;
-	overflow: clip;
-	filter: drop-shadow(1px 1px 1px var(--thumb-shadow));
-	outline: 1px solid var(--thumb-inset);
-	outline-offset: -1px;
-
-	.work-card.has-project-color & {
-		--tick-color: var(--project-color);
-	}
+	padding: var(--cue-pad);
 
 	& img {
 		display: block;
 		inline-size: 100%;
 		block-size: auto;
-		transform: scale(var(--thumb-scale));
-		transform-origin: center center;
+		filter: drop-shadow(1px 1px 1px var(--thumb-shadow));
 	}
 
 	&::after {
 		content: "";
 		position: absolute;
-		inset: var(--tick-inset);
+		inset: calc(-1 * var(--tick-travel));
 		pointer-events: none;
-		opacity: var(--tick-opacity);
+		opacity: 0;
 		background-image:
 			linear-gradient(var(--tick-color), var(--tick-color)),
 			linear-gradient(var(--tick-color), var(--tick-color)),
@@ -365,18 +331,24 @@
 
 	&:hover,
 	&:focus-visible {
-		--tick-opacity: 1;
+		&::after {
+			inset: 0;
+			opacity: 1;
+		}
 	}
 
-	@media (hover: hover) {
-		&:hover,
-		&:focus-visible {
-			--thumb-scale: 1.06;
+	@media (prefers-reduced-motion: no-preference) {
+		&::after {
+			transition:
+				opacity var(--transition-speed) ease,
+				inset var(--transition-speed) ease;
 		}
 	}
 
 	@media (prefers-reduced-motion: reduce) {
-		--thumb-scale: 1;
+		&::after {
+			inset: 0;
+		}
 	}
 }
 
@@ -384,18 +356,41 @@ a.work-card-thumb {
 	cursor: zoom-in;
 }
 
-.work-card.has-project-color:has(.work-card-thumb:hover) .work-card-thumb,
-.work-card.has-project-color:has(.work-card-thumb:focus-visible) .work-card-thumb {
-	--thumb-inset: var(--project-color);
+.work-card-body {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	gap: var(--work-card-gap);
+	padding: var(--cue-pad);
+}
+
+.work-card-body::before {
+	content: "";
+	position: absolute;
+	inset-inline-start: 0;
+	inset-block: var(--cue-pad);
+	z-index: 3;
+	inline-size: var(--cue-thick);
+	background-color: var(--cue-color);
+	transform: scaleY(0);
+	transform-origin: top center;
+	pointer-events: none;
+}
+
+.work-card:has(.work-card-link:hover):not(:has(.work-card-thumb:hover)) .work-card-body::before,
+.work-card:has(.work-card-link:focus-visible) .work-card-body::before {
+	transform: scaleY(1);
 }
 
 @media (prefers-reduced-motion: no-preference) {
-	.work-card-thumb::after {
-		transition: opacity var(--transition-speed) ease;
-	}
-
-	.work-card-thumb img {
+	.work-card-body::before {
 		transition: transform var(--transition-speed) ease;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.work-card-body::before {
+		transition: none;
 	}
 }
 
