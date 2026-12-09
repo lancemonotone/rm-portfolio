@@ -241,6 +241,24 @@
 		line-height: 1.25;
 		max-inline-size: none;
 	}
+
+	&.has-project-color::before {
+		content: "";
+		position: absolute;
+		inset-block: 0;
+		inset-inline-start: 0;
+		z-index: 3;
+		inline-size: 3px;
+		background-color: var(--project-color);
+		transform: scaleY(0);
+		transform-origin: top center;
+		pointer-events: none;
+	}
+
+	&.has-project-color:has(.work-card-link:hover):not(:has(.work-card-thumb:hover))::before,
+	&.has-project-color:has(.work-card-link:focus-visible)::before {
+		transform: scaleY(1);
+	}
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -250,11 +268,19 @@
 			filter 0.2s linear,
 			opacity 0.2s linear;
 	}
+
+	.work-card.has-project-color::before {
+		transition: transform var(--transition-speed) ease;
+	}
 }
 
 @media (prefers-reduced-motion: reduce) {
 	.work-card {
 		--work-focus: 1;
+	}
+
+	.work-card.has-project-color::before {
+		transition: none;
 	}
 }
 
@@ -262,6 +288,7 @@
 	position: absolute;
 	inset: 0;
 	z-index: 1;
+	cursor: pointer;
 }
 
 .work-card-media {
@@ -273,14 +300,102 @@
 
 .work-card-thumb {
 	--thumb-shadow: rgb(0 0 0 / 0.4);
+	--tick-len: 0.75rem;
+	--tick-thick: 1px;
+	--tick-inset: 0.5rem;
+	--tick-color: var(--accent);
+	--tick-opacity: 0.35;
+	--thumb-scale: 1;
+	--thumb-inset: transparent;
 
+	position: relative;
 	display: block;
+	overflow: clip;
+	filter: drop-shadow(1px 1px 1px var(--thumb-shadow));
+	outline: 1px solid var(--thumb-inset);
+	outline-offset: -1px;
+
+	.work-card.has-project-color & {
+		--tick-color: var(--project-color);
+	}
 
 	& img {
 		display: block;
 		inline-size: 100%;
 		block-size: auto;
-		filter: drop-shadow(1px 1px 1px var(--thumb-shadow));
+		transform: scale(var(--thumb-scale));
+		transform-origin: center center;
+	}
+
+	&::after {
+		content: "";
+		position: absolute;
+		inset: var(--tick-inset);
+		pointer-events: none;
+		opacity: var(--tick-opacity);
+		background-image:
+			linear-gradient(var(--tick-color), var(--tick-color)),
+			linear-gradient(var(--tick-color), var(--tick-color)),
+			linear-gradient(var(--tick-color), var(--tick-color)),
+			linear-gradient(var(--tick-color), var(--tick-color)),
+			linear-gradient(var(--tick-color), var(--tick-color)),
+			linear-gradient(var(--tick-color), var(--tick-color)),
+			linear-gradient(var(--tick-color), var(--tick-color)),
+			linear-gradient(var(--tick-color), var(--tick-color));
+		background-repeat: no-repeat;
+		background-size:
+			var(--tick-len) var(--tick-thick),
+			var(--tick-thick) var(--tick-len),
+			var(--tick-len) var(--tick-thick),
+			var(--tick-thick) var(--tick-len),
+			var(--tick-len) var(--tick-thick),
+			var(--tick-thick) var(--tick-len),
+			var(--tick-len) var(--tick-thick),
+			var(--tick-thick) var(--tick-len);
+		background-position:
+			top left,
+			top left,
+			top right,
+			top right,
+			bottom left,
+			bottom left,
+			bottom right,
+			bottom right;
+	}
+
+	&:hover,
+	&:focus-visible {
+		--tick-opacity: 1;
+	}
+
+	@media (hover: hover) {
+		&:hover,
+		&:focus-visible {
+			--thumb-scale: 1.06;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		--thumb-scale: 1;
+	}
+}
+
+a.work-card-thumb {
+	cursor: zoom-in;
+}
+
+.work-card.has-project-color:has(.work-card-thumb:hover) .work-card-thumb,
+.work-card.has-project-color:has(.work-card-thumb:focus-visible) .work-card-thumb {
+	--thumb-inset: var(--project-color);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.work-card-thumb::after {
+		transition: opacity var(--transition-speed) ease;
+	}
+
+	.work-card-thumb img {
+		transition: transform var(--transition-speed) ease;
 	}
 }
 

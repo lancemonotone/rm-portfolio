@@ -20,7 +20,6 @@ get_header();
 		?>
 			<div class="section-heading">
 				<h2><?php echo esc_html($archive_title); ?></h2>
-				<p class="section-instructions">Click image for gallery · Card for details</p>
 			</div>
 		<?php endif; ?>
 

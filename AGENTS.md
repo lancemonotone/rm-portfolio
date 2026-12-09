@@ -1,5 +1,9 @@
 ## Agent skills
 
+### Deploy / production files
+
+Theme files deploy to rusmiller.com via GitHub Actions on push to `main` (`.github/workflows/deploy.yml`). Do not FTP or curl-upload this theme. Remaining `wp-content` (plugins, other themes) still uses VS Code SFTP. For prod **content** only, use wp-admin / browser.
+
 ### Issue tracker
 
 Issues live in GitHub Issues on `lancemonotone/rm-portfolio` (via `gh`). See `docs/agents/issue-tracker.md`.
