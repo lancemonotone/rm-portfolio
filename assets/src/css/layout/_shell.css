@@ -40,7 +40,7 @@ body {
 
 /* Front page only: three faint neutral lights. Even sections cover them. */
 body.home {
-	background-color: transparent;
+	background-color: var(--bg-color);
 
 	& .site {
 		position: relative;

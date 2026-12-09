@@ -5,9 +5,7 @@
  * Run: npm run dev
  * Then open https://rusmiller.local (not localhost).
  *
- * injectChanges is off on purpose: the theme serves assets/build/*.min.css
- * (with ?ver=filemtime), not the src partials. Live CSS inject mismatches
- * those URLs and reloads look random. Full reload is reliable.
+ * Full reload keeps versioned source URLs in sync.
  */
 const path = require('path');
 const os = require('os');
@@ -21,12 +19,14 @@ module.exports = {
 	files: [
 		'**/*.{php,html,css,js,json}',
 		'!node_modules/**',
+		'!assets/build/**',
+		'!.scratch/**',
 		'!package-lock.json',
 	],
 	watchOptions: {
 		ignoreInitial: true,
 	},
-	// Wait for src save + PHP/build write to settle, then one reload.
+	// Coalesce file saves into one reload.
 	reloadDebounce: 500,
 	injectChanges: false,
 	host: 'rusmiller.local',

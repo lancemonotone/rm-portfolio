@@ -1,9 +1,0 @@
-{
-  "cursorKitVersion": "1.0.0",
-  "cursorKitBootstrapped": true,
-  "machineSetupComplete": false,
-  "mattPocockSetup": true,
-  "bootstrappedAt": "2026-12-08T20:31:35Z",
-  "mattPocockSetupAt": "2026-12-08T20:36:00Z",
-  "notes": "cursorKitBootstrapped is set true automatically by the workspaceOpen hook or bootstrap-project.sh. Matt Pocock setup complete: GitHub issues, default triage labels, single-context domain docs."
-}
