@@ -10,6 +10,8 @@ I like the flexibility of the block editor for building pages, but I don't neces
 
 The theme works alongside [RM Blocks](https://github.com/lancemonotone/rm-blocks), my collection of custom ACF Blocks. The plugin handles content structure, fields, and block markup; the theme handles layout, typography, and interactive behavior. Keeping those responsibilities separate means I can change the design without rebuilding the editing interface.
 
+This approach grew out of my earlier [Monotone Flex Theme](https://github.com/lancemonotone/monotone-flex-theme), where I used ACF Flexible Content to build modular pages before the block editor matured. RM Blocks carries that idea into Gutenberg, and RM Portfolio is the theme I built to go with it.
+
 ## Under the hood
 
 The theme loads namespaced PHP classes from a small bootstrap in `functions.php`. Header, footer, and main-content templates are assembled from smaller template parts.
