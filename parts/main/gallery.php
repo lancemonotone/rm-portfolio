@@ -7,7 +7,7 @@
 
 declare(strict_types=1);
 
-if ( ! class_exists( \Rm_Blocks\Media_Gallery::class ) || ! function_exists( 'get_field' ) ) {
+if ( ! is_callable( array( \Rm_Blocks\Media_Gallery::class, 'render' ) ) || ! function_exists( 'get_field' ) ) {
 	return;
 }
 
@@ -16,7 +16,7 @@ if ( ! is_singular() ) {
 }
 
 $post = get_queried_object();
-if ( ! $post instanceof WP_Post ) {
+if ( ! $post instanceof WP_Post || post_password_required( $post ) ) {
 	return;
 }
 

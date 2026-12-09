@@ -1,3 +1,7 @@
 node_modules/
 .scratch/
 .ftp-deploy-sync-state.json
+
+/assets/build/
+/.cursor/
+/SCAFFOLD-HANDOFF.md

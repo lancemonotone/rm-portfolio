@@ -23,7 +23,7 @@ final class Project_Nav {
 		}
 
 		$post = get_queried_object();
-		if ( ! $post instanceof \WP_Post ) {
+		if ( ! $post instanceof \WP_Post || null === self::link_data( (int) $post->ID ) ) {
 			return;
 		}
 
@@ -83,7 +83,7 @@ final class Project_Nav {
 		}
 
 		$front = get_post( $front_id );
-		if ( ! $front instanceof \WP_Post || '' === $front->post_content ) {
+		if ( ! $front instanceof \WP_Post || 'publish' !== $front->post_status || '' !== $front->post_password || '' === $front->post_content ) {
 			return array();
 		}
 
@@ -107,12 +107,15 @@ final class Project_Nav {
 				$raw   = isset( $data['projects'] ) && is_array( $data['projects'] ) ? $data['projects'] : array();
 				$ids   = array();
 				foreach ( $raw as $item ) {
+					if ( ! is_int( $item ) && ( ! is_string( $item ) || ! ctype_digit( $item ) ) ) {
+						continue;
+					}
 					$id = (int) $item;
-					if ( $id > 0 ) {
-						$ids[] = $id;
+					if ( $id > 0 && ! isset( $ids[ $id ] ) && null !== self::link_data( $id ) ) {
+						$ids[ $id ] = $id;
 					}
 				}
-				return $ids;
+				return array_values( $ids );
 			}
 
 			$inner = isset( $block['innerBlocks'] ) && is_array( $block['innerBlocks'] ) ? $block['innerBlocks'] : array();
@@ -132,7 +135,7 @@ final class Project_Nav {
 	 */
 	private static function link_data( int $post_id ): ?array {
 		$post = get_post( $post_id );
-		if ( ! $post instanceof \WP_Post || 'project' !== $post->post_type || 'publish' !== $post->post_status ) {
+		if ( ! $post instanceof \WP_Post || 'project' !== $post->post_type || 'publish' !== $post->post_status || '' !== $post->post_password ) {
 			return null;
 		}
 

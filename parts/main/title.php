@@ -26,7 +26,7 @@ if ('' === $title) {
 	return;
 }
 
-$is_project_image = ('project' === $post->post_type && has_post_thumbnail($post));
+$is_project_image = ('project' === $post->post_type && ! post_password_required($post) && has_post_thumbnail($post));
 ?>
 <?php if ($is_project_image) : ?>
 	<?php

@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Theme supports, body classes, SVG uploads, comments UI removal (pages/CPT-first; no blog).
+ * Theme supports, body classes, comments UI removal (pages/CPT-first; no blog).
  *
  * @package Rm_Portfolio
  */
@@ -18,7 +18,6 @@ final class Theme {
 	public function __construct() {
 		add_action('after_setup_theme', array($this, 'add_theme_support'));
 		add_filter('body_class', array($this, 'add_body_classes'));
-		add_filter('upload_mimes', array($this, 'add_svg_upload_support'));
 		add_action('admin_init', array($this, 'disable_admin_comments'));
 		add_action('pre_get_posts', array($this, 'project_archive_query'));
 	}
@@ -158,15 +157,6 @@ final class Theme {
 		}
 
 		return $classes;
-	}
-
-	/**
-	 * @param array<string, string> $mimes Mime types.
-	 * @return array<string, string>
-	 */
-	public function add_svg_upload_support(array $mimes): array {
-		$mimes['svg'] = 'image/svg+xml';
-		return $mimes;
 	}
 }
 
