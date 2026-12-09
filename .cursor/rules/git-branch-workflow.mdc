@@ -1,33 +1,39 @@
 ---
-description: Git workflow for plans, feature branches, main, and staging
+description: Git workflow for feature branches, GitHub PRs, main, and task closeout
 alwaysApply: true
 ---
 
-# Git branch workflow (plans → feature branches → staging → main)
+# Git branch workflow (feature → PR → main)
 
-This repo is managed with **local branches** (no `origin`).
+This repo uses **GitHub `origin`**. Pushing `main` deploys via Actions. There is no `staging` branch.
 
 ## Branch roles
 
-- **`main`**: approved-only, always in a shippable state.
-- **`staging`** (aka `integration`): aggregates completed work that is not yet approved/shipped; base for new plan work.
-- **`feature/plan-XX-*`**: one branch per plan (or per slice).
-- **`fix/plan-XX-*`**: small follow-ups based on feedback.
+- **`main`**: approved-only, always shippable. CD deploys this. Local checkout lives here between tasks.
+- **`feature/*`**: one branch per plan or slice. PR into `main`.
+- **`fix/*`**: small follow-ups. Branch off `main`.
 
 ## Start new work
 
-- Branch from **`staging`** (not `main`) so prior work is available without shipping it.
+- `git checkout main` and `git pull` first.
+- Branch from **`main`**, not a leftover feature branch.
 
-## Review / feedback loop
+## Review / shipping
 
-- Merge **feature → staging** when a plan is ready for review.
-- Apply client feedback as **fix branches** off the correct base:
-  - off **`staging`** if not shipped yet
-  - off **`main`** if already shipped
+- Open a PR **feature → `main`**. Merge when the task is done.
+- That merge is the deploy trigger. Do not FTP theme or `rm-blocks` by hand.
 
-## Shipping
+## Close out a task (required)
 
-- Merge **`staging` → `main`** only after approval.
+After the PR is merged (or when the task is otherwise done):
+
+1. `git checkout main`
+2. `git pull origin main`
+3. Confirm local `main` matches `origin/main` and contains the merged work.
+
+Do **not** leave Cursor on the feature branch. GitHub `main` is what CD uses; local `main` is what the next task starts from. Both must match.
+
+Same closeout for **`rm-blocks`**: that repo must also sit on `main` with the merge pulled in.
 
 ## History safety
 

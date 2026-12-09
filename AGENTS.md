@@ -2,7 +2,7 @@
 
 ### Deploy / production files
 
-Theme files deploy to rusmiller.com via GitHub Actions on push to `main` (`.github/workflows/deploy.yml`). Do not FTP or curl-upload this theme. `rm-blocks` deploys from its own repo the same way. Remaining `wp-content` still uses VS Code SFTP. For prod **content** only, use wp-admin / browser.
+Theme files deploy to rusmiller.com via GitHub Actions on push to `main` (`.github/workflows/deploy.yml`). Do not FTP or curl-upload this theme. `rm-blocks` deploys from its own repo the same way. Remaining `wp-content` still uses VS Code SFTP. For prod **content** only, use wp-admin / browser. After a merged task, check out `main` and pull in both repos so local matches GitHub.
 
 ### Issue tracker
 
